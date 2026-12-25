@@ -1,0 +1,86 @@
+{
+  "incidents": [],
+  "events": [],
+  "units": [
+    {
+      "id": "unit-a",
+      "name": "Unit A",
+      "capability": "ALS",
+      "status": "assigned",
+      "travel_time_min": 5,
+      "road_access_ok": true,
+      "active_incident_id": "DEMO-PRIOR-01",
+      "lat": 12.9784,
+      "lng": 77.59020000000001,
+      "data_source": "Simulated CAD Feed",
+      "last_updated_at": "2026-12-25T10:17:58.436Z"
+    },
+    {
+      "id": "unit-b",
+      "name": "Unit B",
+      "capability": "ALS",
+      "status": "available",
+      "travel_time_min": 8,
+      "road_access_ok": true,
+      "active_incident_id": null,
+      "lat": 12.968200000000001,
+      "lng": 77.6038,
+      "data_source": "Simulated CAD Feed",
+      "last_updated_at": "2026-12-25T10:17:58.436Z"
+    },
+    {
+      "id": "unit-c",
+      "name": "Unit C",
+      "capability": "ALS",
+      "status": "available",
+      "travel_time_min": 12,
+      "road_access_ok": true,
+      "active_incident_id": null,
+      "lat": 12.9565,
+      "lng": 77.58120000000001,
+      "data_source": "Simulated CAD Feed",
+      "last_updated_at": "2026-12-25T10:17:58.436Z"
+    }
+  ],
+  "hospitals": [
+    {
+      "id": "hosp-a",
+      "name": "Hospital A",
+      "distance_km": 2,
+      "is_trauma_facility": false,
+      "status": "available",
+      "capacity_note": "General ER only (simulated)",
+      "lat": 12.9756,
+      "lng": 77.601,
+      "data_source": "Simulated Hospital Directory",
+      "last_updated_at": "2026-12-25T10:17:58.436Z"
+    },
+    {
+      "id": "hosp-b",
+      "name": "Hospital B",
+      "distance_km": 5,
+      "is_trauma_facility": true,
+      "status": "available",
+      "capacity_note": "Trauma bay available (simulated)",
+      "lat": 12.989,
+      "lng": 77.6185,
+      "data_source": "Simulated Hospital Directory",
+      "last_updated_at": "2026-12-25T10:17:58.436Z"
+    },
+    {
+      "id": "hosp-c",
+      "name": "Hospital C",
+      "distance_km": 3,
+      "is_trauma_facility": true,
+      "status": "unavailable",
+      "capacity_note": "Trauma bay on diversion (simulated)",
+      "lat": 12.9612,
+      "lng": 77.592,
+      "data_source": "Simulated Hospital Directory",
+      "last_updated_at": "2026-12-25T10:17:58.436Z"
+    }
+  ],
+  "hospitalNotices": [],
+  "replayLogs": [],
+  "anchoredToRealGps": false
+}
