@@ -1,0 +1,8 @@
+tmp/
+hardware/.pio/
+node_modules/
+dist/
+.env*
+!.env.example
+.relay-data/
+*.tsbuildinfo
