@@ -2,6 +2,10 @@
 
 IIT Madras Road Safety Hackathon · Golden Hour emergency care
 
+[Launch Relay](https://relay-phi-lyart.vercel.app/) · [Explore the ESP32](https://relay-phi-lyart.vercel.app/#/hardware) · [View results](https://relay-phi-lyart.vercel.app/#/results)
+
+For a hardware bench test use the local server described below. Keep all demo tabs on the same origin.
+
 **Simulation only.** No emergency services are contacted. The software demo works without hardware or cloud credentials. The reference firmware compiles but has not been tested on a physical board.
 
 ## 1. Theme and problem
@@ -20,7 +24,7 @@ Drivers can request help manually or respond to a timed safety check. Operators 
 
 ![ESP32-WROOM DevKitC V4 connected to MPU-6050 and NEO-6M](public/wiring.svg)
 
-[Enlarge the board diagram](public/wiring.svg) · [Pin table and electrical checks](hardware/WIRING.md) · [Interactive hardware view](http://localhost:5173/#/hardware)
+[Enlarge the board diagram](public/wiring.svg) · [Pin table and electrical checks](hardware/WIRING.md) · [Interactive hardware view](https://relay-phi-lyart.vercel.app/#/hardware)
 
 The illustration shows a 38-pin DevKitC V4 with USB at the bottom. Match printed labels on your breakout. The red and charcoal junctions distribute 3.3 V and ground. The green and blue buses carry IMU data and clock. The amber wire carries GPS TX into ESP32 RX2. There is no return wire to GPS RX.
 
@@ -83,15 +87,15 @@ Run [npm test](tests/replay.cjs) to reproduce 11 passing checks through the seri
 
 Five additional checks cover thresholds and missing speed. Two reject malformed packets. The production web build passed. PlatformIO compiled the esp32dev target using 22,132 bytes static RAM and 292,505 bytes flash. These tests do not measure real collision accuracy, GPS reception, end-to-end latency or patient outcomes.
 
-[Results](http://localhost:5173/#/results) shows mean receipt-to-acknowledgement and assignment-to-acceptance for completed timestamp pairs, opened cases per pothole/braking replay, and completed ER handoffs per received case. Use separate tabs to observe changes.
+[Results](https://relay-phi-lyart.vercel.app/#/results) shows mean receipt-to-acknowledgement and assignment-to-acceptance for completed timestamp pairs, opened cases per pothole/braking replay, and completed ER handoffs per received case. Use separate tabs to observe changes.
 
 Weak impacts below 3 g do not start hardware capture. Short spikes may fall between samples. Missing GPS speed blocks automatic checks. USB disconnects, leaving Driver during a check, or losing board power can lose events before browser queuing. There is no onboard cellular uplink or persistent queue. Do not use for real emergencies or attempt collision tests.
 
 ## 7. Demo and pitch
 
-1. Open [Driver](http://localhost:5173/#/driver) and [Control Room](http://localhost:5173/#/control) in separate tabs. Run Pothole, Hard braking and Weak impact.
+1. Open [Driver](https://relay-phi-lyart.vercel.app/#/driver) and [Control Room](https://relay-phi-lyart.vercel.app/#/control) in separate tabs. Run Pothole, Hard braking and Weak impact.
 2. Run Possible crash, cancel once, then repeat and wait 10 seconds. Acknowledge the case and assign an eligible unit.
-3. In [Crew & Hospital](http://localhost:5173/#/crew), accept, mark on scene, send a notice, confirm receipt and complete handoff. Review Results.
+3. In [Crew & Hospital](https://relay-phi-lyart.vercel.app/#/crew), accept, mark on scene, send a notice, confirm receipt and complete handoff. Review Results.
 4. Try Manual SOS separately to demonstrate immediate escalation.
 
 The demo video is pending. The pitch deck is held locally by the team. No public deck link is available.
@@ -100,12 +104,12 @@ The demo video is pending. The pitch deck is held locally by the team. No public
 
 | Screen | What to do | What to verify |
 | --- | --- | --- |
-| [Desk](http://localhost:5173/#/demo) | Press Manual SOS once | One new case appears in the queue. The map and counts share the same incident data. |
-| [Driver](http://localhost:5173/#/driver) | Replay Possible crash and choose Safe | The replay is recorded without opening a case. |
-| [Control room](http://localhost:5173/#/control) | Select the alert, acknowledge it and compare units | Read each exclusion reason. The nearest marker may be busy or lack required equipment. |
-| [Crew & hospital](http://localhost:5173/#/crew) | Accept, mark on scene and issue advance notice | Sending the notice and receiving a hospital response are separate events. |
-| [Results](http://localhost:5173/#/results) | Compare timings before and after handoff | A dash means there is no complete observation. Zero is a measured value. |
-| [Hardware](http://localhost:5173/#/hardware) | Select a signal in the pin reference | Match its colour to the full-size drawing before connecting USB. |
+| [Desk](https://relay-phi-lyart.vercel.app/#/demo) | Press Manual SOS once | One new case appears in the queue. The map and counts share the same incident data. |
+| [Driver](https://relay-phi-lyart.vercel.app/#/driver) | Replay Possible crash and choose Safe | The replay is recorded without opening a case. |
+| [Control room](https://relay-phi-lyart.vercel.app/#/control) | Select the alert, acknowledge it and compare units | Read each exclusion reason. The nearest marker may be busy or lack required equipment. |
+| [Crew & hospital](https://relay-phi-lyart.vercel.app/#/crew) | Accept, mark on scene and issue advance notice | Sending the notice and receiving a hospital response are separate events. |
+| [Results](https://relay-phi-lyart.vercel.app/#/results) | Compare timings before and after handoff | A dash means there is no complete observation. Zero is a measured value. |
+| [Hardware](https://relay-phi-lyart.vercel.app/#/hardware) | Select a signal in the pin reference | Match its colour to the full-size drawing before connecting USB. |
 
 ### Troubleshooting
 
