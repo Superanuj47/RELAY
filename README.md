@@ -8,6 +8,15 @@ For a hardware bench test use the local server described below. Keep all demo ta
 
 **Simulation only.** No emergency services are contacted. The software demo works without hardware or cloud credentials. The reference firmware compiles but has not been tested on a physical board.
 
+### Phone-to-laptop SOS demo
+
+1. Open [Control room](https://relay-phi-lyart.vercel.app/#/control) on the laptop and select **Pair phone**.
+2. Scan the QR with the phone camera or open the copied link on your phone. Keep both screens open. Wait for **Control room connected**.
+3. Tap **SOS**. Compare the case number on the phone with the laptop queue. Click **Acknowledge** on the laptop and check the phone again.
+4. Use **Disconnect** to stop listening. Pair again for a fresh link. Use one phone per room and keep the link private.
+
+The QR opens a dedicated remote. The ordinary Driver tab runs local replays. The paired flow uses a short-lived Vercel Function mailbox, with polling roughly every 1.2 seconds. The phone retries the same event until the desk confirms receipt. Only the latest event ID, case number, status and heartbeat are exchanged. The laptop stores the simulated case with fictional coordinates. Pairing requires the deployed site and internet access. The temporary cache can expire or be evicted. This is not a durable emergency notification service.
+
 ## 1. Theme and problem
 
 A solo driver on a rural road may be unable to call for help. A bump can also look like a collision to a single motion sensor. After a suspected crash, each unanswered dispatch or unconfirmed hospital transfer can leave the next responder waiting. Relay makes each acknowledgement visible.

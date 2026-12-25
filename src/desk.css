@@ -65,3 +65,30 @@ main h1{font-size:clamp(26px,3vw,38px);font-weight:650;letter-spacing:-.045em;li
  #root header nav button svg{flex-shrink:0}
  .bench-grid figure{padding:6px}
 }
+.control-head,.pair-panel>div,.limits>div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.control-head a,.pair-panel button{color:#2047b6;font-size:14px;font-weight:600;cursor:pointer}
+.pair-start,.again{padding:11px 20px;border-radius:6px;background:#182636;color:white;cursor:pointer;font-weight:600}
+.pair-panel{background:white;max-width:520px;padding:14px 20px;border-left:3px solid #2454bd;font-size:14px}
+.pair-panel p{flex:1;min-width:170px;line-height:1.6}
+.pair-panel img{margin:auto}
+.remote{min-height:100svh;background:#101e29;color:#f7fafc;text-align:center;padding:32px 20px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:32px}
+.remote header,.remote footer,.remote p{color:#c2ced5}
+.remote header b{color:white;font-size:21px;letter-spacing:-1px}
+.remote small{color:#82e1cc;font:14px monospace}
+.remote h1{margin:15px 0;font-size:clamp(32px,9vw,54px)}
+.remote footer{font-size:13px;line-height:1.7}
+.sos-key{background:#dc342c;border:6px solid #ff7168;outline:1px solid #ff716875;outline-offset:10px;width:min(58vw,245px);aspect-ratio:1;border-radius:50%;font-size:54px;font-weight:750;cursor:pointer;touch-action:manipulation}
+.sos-key:active{transform:scale(.97)}
+.remote .again{background:white;color:#172532}
+.device-tools{border-block:1px solid #cdd6df;padding:12px 0;font-size:14px}
+.device-tools summary{cursor:pointer;font-weight:600}
+.device-tools section{margin-top:12px}
+.driver-page .shadow-md{box-shadow:none}
+.limits>div{border-top:1px solid #dae0e5;padding:18px 0}
+.limits dd{font:600 20px Consolas,monospace}
+.resources{gap:0;background:white;border:1px solid #d8dfe7;border-radius:8px;overflow:hidden}
+.resources>div{border:0;border-radius:0;box-shadow:none}
+.resources>div+div{border-left:1px solid #dae0e5}
+.resources .space-y-2\.5>div{border:0;border-top:1px solid #dce1e7;border-radius:0;background:none;margin:0;padding:15px 0}
+.resources span.rounded-full{background:none;color:#586578;padding:0;border:none}
+.resources .bg-amber-50{background:none;border:0;padding:0;color:#904408;font-weight:500}

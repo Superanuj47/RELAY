@@ -243,7 +243,7 @@ export const DriverView: React.FC<DriverViewProps> = ({ compact = false }) => {
         <div className="flex items-center gap-2.5">
           <Smartphone className="w-5 h-5 text-teal-400" />
           <div>
-            <div className="text-sm font-bold leading-tight">Driver App</div>
+            <div className="text-sm font-bold leading-tight">Trip monitor</div>
             <div className="text-xs text-slate-300">{FICTIONAL_DRIVER_PROFILE.driverAlias}</div>
           </div>
         </div>
@@ -319,7 +319,7 @@ export const DriverView: React.FC<DriverViewProps> = ({ compact = false }) => {
           <AlertOctagon className="w-6 h-6 shrink-0" />
           <div className="text-left">
             <div className="text-base font-bold leading-tight">Manual SOS</div>
-            <div className="text-xs text-red-100">Opens a case immediately</div>
+            <div className="text-xs text-red-100">This browser · simulated alert</div>
           </div>
         </button>
 
@@ -368,7 +368,7 @@ export const DriverView: React.FC<DriverViewProps> = ({ compact = false }) => {
             </div>
           ) : (
             <p className="text-sm text-slate-500">
-              No active case yet. Tap <strong>Manual SOS</strong> or replay a scenario below.
+              No active case.
             </p>
           )}
         </div>
@@ -407,28 +407,22 @@ export const DriverView: React.FC<DriverViewProps> = ({ compact = false }) => {
   if (compact) return phoneCard;
 
   return (
-    <div className="max-w-4xl mx-auto space-y-5">
-      <div>
-        <h1 className="text-xl font-bold text-slate-900">Driver App</h1>
-        <p className="text-sm text-slate-600 mt-0.5">
-          Replay saved trip events to see when Relay triggers a safety check or opens a case.
-        </p>
-      </div>
-
-      <VehicleLink enabled={tripActive && !pendingCheck} receive={sensorInput => {
+    <div className="driver-page max-w-4xl mx-auto space-y-5">
+      <div className="control-head"><h1>Driver</h1><a href="#/control">Pair a phone from Control room ↗</a></div>
+      <details className="device-tools"><summary>Vehicle sensors · USB</summary><VehicleLink enabled={tripActive && !pendingCheck} receive={sensorInput => {
         const evaluation = evaluateSensorWindow(sensorInput);
         const scenario = {id:'vehicle_device', title:'Vehicle telemetry', corridorLabel:'Vehicle GPS', directionOfTravel:sensorInput.direction_of_travel ?? 'Unknown'};
         setLastResult({title:scenario.title, message:evaluation.headline, evaluation});
         if (evaluation.shouldPromptSafetyCheck) setPendingCheck({event_id:sensorInput.event_id, scenario, sensorInput, evaluation, secondsLeft:10});
-      }}/>
+      }}/></details>
       <div className="grid grid-cols-1 md:grid-cols-[360px_minmax(0,1fr)] gap-6 items-start">
         {phoneCard}
 
         <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-5">
           <div>
-            <h2 className="text-base font-bold text-slate-900">Why did the app check in?</h2>
+            <h2 className="text-base font-bold text-slate-900">Sensor readings</h2>
             <p className="text-sm text-slate-600 mt-1">
-              A safety check requires a strong jolt, a sharp speed drop, and a sustained stop together. Missing data is treated as <strong>Unknown</strong>, never zero speed.
+              All three thresholds must be met before the 10-second check begins.
             </p>
           </div>
 
@@ -454,9 +448,11 @@ export const DriverView: React.FC<DriverViewProps> = ({ compact = false }) => {
               </div>
             </div>
           ) : (
-            <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-10 text-center text-sm text-slate-500">
-              Tap <strong>Possible crash</strong>, <strong>Pothole</strong>, <strong>Hard braking</strong>, or <strong>Weak impact</strong> on the phone to inspect the checks.
-            </div>
+            <dl className="limits">
+              <div><dt>Impact</dt><dd>≥ 3 g</dd></div>
+              <div><dt>Speed drop</dt><dd>≥ 25 km/h</dd></div>
+              <div><dt>Stopped</dt><dd>≥ 8 s</dd></div>
+            </dl>
           )}
         </div>
       </div>

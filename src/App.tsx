@@ -8,6 +8,7 @@ import { SimulationBanner } from './components/SimulationBanner';
 import { useRelay } from './context/RelayContext';
 
 const Hardware = React.lazy(() => import('./components/Hardware'));
+import { Phone } from './components/Pairing';
 import { Results } from './components/Results';
 type TabId = 'demo' | 'driver' | 'control' | 'crew' | 'results' | 'hardware';
 
@@ -16,6 +17,7 @@ const VALID_TABS: TabId[] = ['demo', 'driver', 'control', 'crew', 'results', 'ha
 function readHashTab(): TabId {
   if (typeof window === 'undefined') return 'demo';
   const cleaned = window.location.hash.replace(/^#\/?/, '').toLowerCase();
+  if (/^phone\/[a-f0-9]{32}$/.test(cleaned)) return 'driver';
   if (cleaned === 'hospital') return 'crew';
   if (cleaned === 'split') return 'demo';
   return (VALID_TABS.includes(cleaned as TabId) ? cleaned : 'demo') as TabId;
@@ -30,6 +32,8 @@ export default function App() {
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
+
+  if (/^#\/phone\/[a-f0-9]{32}$/.test(location.hash)) return <Phone key={location.hash}/>;
 
   const navigate = (next: TabId) => {
     setTab(next);

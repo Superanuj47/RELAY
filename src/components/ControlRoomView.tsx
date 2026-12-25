@@ -1,3 +1,4 @@
+import { Pairing } from './Pairing';
 import React, { useMemo } from 'react';
 import { CheckCircle2, Clock, Hospital as HospitalIcon, MapPin, Truck } from 'lucide-react';
 import { CLOSE_REASONS } from '../data/seed';
@@ -73,7 +74,7 @@ export const ControlRoomView: React.FC<ControlRoomViewProps> = ({ compact = fals
 
       {sortedIncidents.length === 0 ? (
         <div className="p-6 text-sm text-slate-500">
-          No open cases yet. Tap <strong>Manual SOS</strong> on the Driver phone to create one.
+          No incoming alerts.
         </div>
       ) : (
         <div className="divide-y divide-slate-100">
@@ -133,7 +134,7 @@ export const ControlRoomView: React.FC<ControlRoomViewProps> = ({ compact = fals
             </div>
             <p className="text-base text-slate-800 mt-1.5">{selected.alert_reason}</p>
             <p className="text-xs text-slate-500 mt-1">
-              Next action owner:{' '}
+              Waiting on{' '}
               <strong className="text-slate-800">
                 {INCIDENT_STATUS_META[selected.status].owner}
               </strong>
@@ -194,15 +195,15 @@ export const ControlRoomView: React.FC<ControlRoomViewProps> = ({ compact = fals
       </div>
 
       {/* Recommendations: Simple 2-Column */}
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
+      <div className="resources grid grid-cols-1 xl:grid-cols-2 gap-5">
         {/* Ambulances */}
         <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-3.5">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
               <Truck className="w-4 h-4 text-teal-700" />
-              Ambulance options
+              Ambulances
             </h3>
-            <span className="text-xs text-slate-500">Sorted by travel time</span>
+            <span className="text-xs text-slate-500">Travel time</span>
           </div>
 
           <div className="space-y-2.5">
@@ -229,7 +230,7 @@ export const ControlRoomView: React.FC<ControlRoomViewProps> = ({ compact = fals
                         ? rec.unit.status === 'assigned'
                           ? 'Assigned to this case — awaiting crew reply.'
                           : `Assigned to this case (${rec.unit.status.replace('_', ' ')}).`
-                        : rec.reason}
+                        : rec.eligible ? rec.unit.capability + (rec.rank === 1 ? ' · First choice' : ' · Backup') : rec.reason}
                     </p>
                   </div>
 
@@ -260,14 +261,14 @@ export const ControlRoomView: React.FC<ControlRoomViewProps> = ({ compact = fals
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
               <HospitalIcon className="w-4 h-4 text-sky-700" />
-              Hospital options
+              Hospitals
             </h3>
             <span className="text-xs text-slate-500">Trauma required</span>
           </div>
 
           {!hospitalRec.hasVerifiedMatch && (
             <div className="rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2 text-xs font-semibold text-amber-900">
-              No verified match — manual review needed.
+              Confirm availability before routing.
             </div>
           )}
 
@@ -313,7 +314,7 @@ export const ControlRoomView: React.FC<ControlRoomViewProps> = ({ compact = fals
     </div>
   ) : (
     <div className="bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center text-sm text-slate-500">
-      Once an alert arrives, case details, ambulance/hospital suggestions, and the timeline appear here.
+      Waiting for an alert. Pair a phone above or send a test SOS from Driver.
     </div>
   );
 
@@ -336,12 +337,7 @@ export const ControlRoomView: React.FC<ControlRoomViewProps> = ({ compact = fals
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-xl font-bold text-slate-900">Control Room</h1>
-        <p className="text-sm text-slate-600 mt-0.5">
-          Review open alerts, acknowledge cases, and assign an available ambulance.
-        </p>
-      </div>
+      <div className="control-head"><h1>Control room</h1><Pairing/></div>
 
       <div className="grid grid-cols-1 lg:grid-cols-[360px_minmax(0,1fr)] gap-6 items-start">
         <div className="space-y-5">
