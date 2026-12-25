@@ -25,7 +25,7 @@ export interface CreateIncidentPayload {
 }
 
 export interface RelayRepository {
-  mode: 'local' | 'supabase';
+  mode: 'local' | 'supabase' | 'lan';
   modeLabel: string;
   loadSnapshot(): Promise<RelayStateSnapshot>;
   subscribe(listener: (snapshot: RelayStateSnapshot) => void): () => void;

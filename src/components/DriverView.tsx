@@ -7,9 +7,10 @@ import { useRelay } from '../context/RelayContext';
 import { DetectionEvaluation, ScenarioDefinition, SensorEventInput } from '../types/relay';
 import { CheckStatusPill, INCIDENT_STATUS_META, StatusBadge } from './StatusBadges';
 
+import { VehicleLink } from './VehicleLink';
 interface PendingCheck {
   event_id: string;
-  scenario: ScenarioDefinition;
+  scenario: {id:string; title:string; corridorLabel:string; directionOfTravel:string};
   sensorInput: SensorEventInput;
   evaluation: DetectionEvaluation;
   secondsLeft: number;
@@ -84,12 +85,12 @@ export const DriverView: React.FC<DriverViewProps> = ({ compact = false }) => {
       setPendingCheck(null);
       setLastResult({
         title: snap.scenario.title,
-        message: 'Timer expired — case opened as “No response”.',
+        message: 'Timer expired — submitting unanswered check.',
         evaluation: snap.evaluation,
       });
       void sendCase(
         snap.event_id,
-        'simulator',
+        snap.sensorInput.source,
         snap.scenario.id,
         'No response after 10s safety check',
         snap.scenario.corridorLabel,
@@ -104,10 +105,10 @@ export const DriverView: React.FC<DriverViewProps> = ({ compact = false }) => {
     const timer = window.setTimeout(() => {
       setPendingCheck((curr) =>
         curr && curr.event_id === pendingCheck.event_id
-          ? { ...curr, secondsLeft: curr.secondsLeft - 1 }
+          ? { ...curr, secondsLeft: Math.max(0, 10 - Math.floor((Date.now()-Date.parse(curr.sensorInput.time))/1000)) }
           : curr
       );
-    }, 1000);
+    }, Math.max(1, Date.parse(pendingCheck.sensorInput.time) + (11 - pendingCheck.secondsLeft) * 1000 - Date.now()));
     return () => window.clearTimeout(timer);
   }, [pendingCheck, sendCase]);
 
@@ -220,7 +221,7 @@ export const DriverView: React.FC<DriverViewProps> = ({ compact = false }) => {
     });
     await sendCase(
       snap.event_id,
-      'simulator',
+      snap.sensorInput.source,
       snap.scenario.id,
       'Driver tapped “Need help”',
       snap.scenario.corridorLabel,
@@ -414,6 +415,12 @@ export const DriverView: React.FC<DriverViewProps> = ({ compact = false }) => {
         </p>
       </div>
 
+      <VehicleLink enabled={tripActive && !pendingCheck} receive={sensorInput => {
+        const evaluation = evaluateSensorWindow(sensorInput);
+        const scenario = {id:'vehicle_device', title:'Vehicle telemetry', corridorLabel:'Vehicle GPS', directionOfTravel:sensorInput.direction_of_travel ?? 'Unknown'};
+        setLastResult({title:scenario.title, message:evaluation.headline, evaluation});
+        if (evaluation.shouldPromptSafetyCheck) setPendingCheck({event_id:sensorInput.event_id, scenario, sensorInput, evaluation, secondsLeft:10});
+      }}/>
       <div className="grid grid-cols-1 md:grid-cols-[360px_minmax(0,1fr)] gap-6 items-start">
         {phoneCard}
 

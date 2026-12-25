@@ -7,9 +7,10 @@ import { LiveWorkspaceView } from './components/LiveWorkspaceView';
 import { SimulationBanner } from './components/SimulationBanner';
 import { useRelay } from './context/RelayContext';
 
-type TabId = 'demo' | 'driver' | 'control' | 'crew';
+import { Results } from './components/Results';
+type TabId = 'demo' | 'driver' | 'control' | 'crew' | 'results';
 
-const VALID_TABS: TabId[] = ['demo', 'driver', 'control', 'crew'];
+const VALID_TABS: TabId[] = ['demo', 'driver', 'control', 'crew', 'results'];
 
 function readHashTab(): TabId {
   if (typeof window === 'undefined') return 'demo';
@@ -56,6 +57,7 @@ export default function App() {
       badge: crewCount,
       badgeClass: 'bg-amber-500 text-white',
     },
+    { id: 'results', label: 'Results', icon: <Monitor className="w-4 h-4" /> },
   ];
 
   return (
@@ -116,6 +118,8 @@ export default function App() {
           <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center text-sm text-slate-500">
             Loading Relay...
           </div>
+        ) : tab === 'results' ? (
+          <Results />
         ) : tab === 'demo' ? (
           <LiveWorkspaceView />
         ) : tab === 'driver' ? (

@@ -190,9 +190,12 @@ export const RelayProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   }, [nowMs, state.incidents, config.overdueDeskSeconds, config.overdueCrewSeconds, repository, pushToast]);
 
+  const syncing = useRef(false);
   const flushOfflineQueue = useCallback(async () => {
     const pending = loadQueue();
-    if (pending.length === 0) return;
+    if (!pending.length || syncing.current || isOfflineSimulated) return;
+    syncing.current = true;
+    try {
 
     const remaining: QueuedOfflineEvent[] = [];
     let delivered = 0;
@@ -208,7 +211,7 @@ export const RelayProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         sensor_input: item.sensor_input,
         checks_evaluation: item.evaluation,
         replay_outcome: item.replay_outcome,
-      });
+      }).catch(() => ({ok:false, incident:undefined}));
 
       if (res.ok) {
         delivered += 1;
@@ -218,23 +221,33 @@ export const RelayProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
     }
 
-    saveQueue(remaining);
-    setOfflineQueue(remaining);
+    const next = loadQueue().flatMap(item => pending.some(p => p.event_id === item.event_id)
+      ? remaining.filter(r => r.event_id === item.event_id) : [item]);
+    saveQueue(next);
+    setOfflineQueue(next);
     if (delivered > 0) {
       pushToast(`Synced ${delivered} queued event${delivered > 1 ? 's' : ''} with original event ID (no duplicates).`, 'success');
     }
-  }, [repository, pushToast]);
+    } finally { syncing.current = false; }
+  }, [repository, pushToast, isOfflineSimulated]);
 
-  // Auto-flush queue when coming back online
   useEffect(() => {
     if (!isOfflineSimulated && offlineQueue.length > 0) {
       void flushOfflineQueue();
+      const retry = () => void flushOfflineQueue();
+      window.addEventListener('online', retry);
+      const timer = window.setInterval(retry, 10000);
+      return () => {
+        window.removeEventListener('online', retry);
+        window.clearInterval(timer);
+      };
     }
   }, [isOfflineSimulated, offlineQueue.length, flushOfflineQueue]);
 
   const submitIncidentOrQueue = useCallback(
     async (payload: CreateIncidentPayload) => {
-      if (isOfflineSimulated) {
+      const result = isOfflineSimulated ? null : await repository.createIncident(payload).catch(() => null);
+      if (!result || (!result.ok && (!navigator.onLine || /fetch|network|timeout|load failed|LAN sync/i.test(result.error ?? '')))) {
         const queued: QueuedOfflineEvent = {
           event_id: payload.event_id,
           queued_at: new Date().toISOString(),
@@ -248,14 +261,13 @@ export const RelayProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           replay_outcome: payload.replay_outcome,
           attempts: 0,
         };
-        const next = [queued, ...loadQueue()];
+        const next = [queued, ...loadQueue().filter(item => item.event_id !== queued.event_id)];
         saveQueue(next);
         setOfflineQueue(next);
         pushToast('Device offline — event queued as "Unsent" with same event ID.', 'warning');
         return { queued: true };
       }
 
-      const result = await repository.createIncident(payload);
       if (result.ok && result.incident) {
         setSelectedIncidentId(result.incident.id);
         pushToast(

@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "test": "node tests/replay.cjs",
     "dev": "vite",
     "dev:mobile": "powershell -NoProfile -Command \"$env:RELAY_HTTPS='1'; vite\"",
     "build": "tsc -b && vite build",
