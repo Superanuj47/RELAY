@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 245" font-family="Arial,sans-serif">
+<title>Relay event flow from sensors to hospital</title>
+<rect width="1000" height="245" fill="#152333" rx="12"/>
+<g transform="translate(100 85)" text-anchor="middle">
+<circle r="34" fill="#254366"/>
+<path stroke="#85ead2" stroke-width="3" stroke-linejoin="round" fill="none" d="M-13 -13h26v26h-26z M-6 -20v7m12 0v-7M-6 20v-7m12 0v7M-20 0h7m26 0h7"/>
+<path d="M46 0H154l-9 -7m9 7-9 7" stroke="#91a8c3" stroke-width="2" fill="none"/>
+<text y="63" font-size="20" font-weight="bold" fill="white">ESP32</text><text y="86" font-size="15" fill="#c1d1e5">IMU + GPS</text></g><g transform="translate(300 85)" text-anchor="middle">
+<circle r="34" fill="#254366"/>
+<path stroke="#85ead2" stroke-width="3" stroke-linejoin="round" fill="none" d="M-11 -18h22v36h-22z M-3 12h6"/>
+<path d="M46 0H154l-9 -7m9 7-9 7" stroke="#91a8c3" stroke-width="2" fill="none"/>
+<text y="63" font-size="20" font-weight="bold" fill="white">Driver</text><text y="86" font-size="15" fill="#c1d1e5">10 s check</text></g><g transform="translate(500 85)" text-anchor="middle">
+<circle r="34" fill="#254366"/>
+<path stroke="#85ead2" stroke-width="3" stroke-linejoin="round" fill="none" d="M-18 -13h36v23h-36z M0 10v7m-10 0h20M-14 0h7l4 -7 5 14 4 -7h8"/>
+<path d="M46 0H154l-9 -7m9 7-9 7" stroke="#91a8c3" stroke-width="2" fill="none"/>
+<text y="63" font-size="20" font-weight="bold" fill="white">Dispatch</text><text y="86" font-size="15" fill="#c1d1e5">Assign unit</text></g><g transform="translate(700 85)" text-anchor="middle">
+<circle r="34" fill="#254366"/>
+<path stroke="#85ead2" stroke-width="3" stroke-linejoin="round" fill="none" d="M-18 8v-19h22v6h9l6 9v4H-18M-11 -4h8m-4 -4v8M-11 8a4 4 0 1 0 8 0M7 8a4 4 0 1 0 8 0"/>
+<path d="M46 0H154l-9 -7m9 7-9 7" stroke="#91a8c3" stroke-width="2" fill="none"/>
+<text y="63" font-size="20" font-weight="bold" fill="white">Crew</text><text y="86" font-size="15" fill="#c1d1e5">Accept &amp; arrive</text></g><g transform="translate(900 85)" text-anchor="middle">
+<circle r="34" fill="#254366"/>
+<path stroke="#85ead2" stroke-width="3" stroke-linejoin="round" fill="none" d="M-15 17v-32h30v32H-15M0 -10v14m-7 -7H7M-4 17v-7h8v7"/>
+
+<text y="63" font-size="20" font-weight="bold" fill="white">Hospital</text><text y="86" font-size="15" fill="#c1d1e5">Confirm &amp; hand off</text></g>
+<text x="300" y="27" text-anchor="middle" fill="#85ead2" font-size="15">Replay or USB input</text>
+<text x="500" y="220" text-anchor="middle" fill="#85ead2" font-size="16">Manual SOS bypasses the check  •  Safe cancels  •  Help or timeout opens a case</text></svg>

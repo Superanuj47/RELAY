@@ -2,20 +2,21 @@
 
 Use a classic **ESP32-WROOM-32** DevKit with GPIO16 exposed. WROVER, C3 and S3 boards can have different assignments. Use breakouts explicitly rated for **3.3 V supply and 3.3 V logic**, including any onboard regulator and I²C pull-ups. A bare module and a breakout may have different supply requirements. Check the exact vendor schematic before applying power. Leave the board disconnected while wiring.
 
-```text
-                         USB data + power
-                                │
-MPU-6050                 ESP32-WROOM DevKit                 NEO-6M + antenna
-                         ┌─────────────────┐
-VCC ─────────────────────┤ 3V3         3V3 ├─────────────── VCC
-GND ─────┬───────────────┤ GND         GND ├─────────────── GND
-AD0 ─────┘               │                 │
-SDA ◄───────────────────►│ GPIO21   GPIO16 │◄────────────── TX
-SCL ◄────────────────────┤ GPIO22   GPIO17 │                RX unconnected
-                         └─────────────────┘
-```
+![Board layout and colour-coded jumpers](../public/wiring.svg)
 
-Both 3V3 labels represent the same rail. Fan out one 3V3 pin through a breadboard rail. Do the same for ground. Leave MPU INT, XDA and XCL disconnected. AD0 low selects address 0x68. GPS must output NMEA RMC at 9600 baud, 8N1, about once per second. GPS RX is unused. Never connect 5 V logic to ESP32 pins. Use USB only for board power.
+[View full-size diagram](../public/wiring.svg)
+
+| Colour | ESP32 DevKitC V4 | Endpoint |
+| --- | --- | --- |
+| Red | 3V3 | Both breakout VCC pins |
+| Charcoal | GND | Both GND pins and MPU AD0 |
+| Green | GPIO21 | MPU SDA |
+| Blue | GPIO22 | MPU SCL |
+| Amber | GPIO16 (RX2) | NEO TX |
+
+Filled junctions indicate a shared rail. Crossings without a dot are separate insulated wires. The illustrated ESP32 uses 38 pins with USB at the bottom. GPS breakout pin order varies. Follow printed labels.
+
+Fan out one 3V3 pin through a breadboard rail. Do the same for ground. Leave MPU INT, XDA and XCL disconnected. AD0 low selects address 0x68. GPS must output NMEA RMC at 9600 baud, 8N1, about once per second. GPS RX is unused. Never connect 5 V logic to ESP32 pins. Use USB only for board power.
 
 ## Flash and check
 

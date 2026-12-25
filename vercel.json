@@ -1,0 +1,6 @@
+{
+  "framework": "vite",
+  "installCommand": "npm ci --include=dev --include=optional",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist"
+}

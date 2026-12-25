@@ -1,0 +1,67 @@
+@theme {
+  --color-teal-50:#eef3ff;
+  --color-teal-100:#dde7ff;
+  --color-teal-600:#2752c8;
+  --color-teal-700:#2346ac;
+  --color-teal-800:#18387d;
+  --radius-3xl:14px;
+  --radius-2xl:10px;
+  --radius-xl:8px;
+}
+#root>div:first-child{background:#f3f4f6;color:#182333}
+#root>div>div:first-child{background:#172332}
+#root header{background:white;border-color:#d7dce2;color:#182333}
+#root header>div{min-height:70px}
+#root header button{color:#4e5a6a;font-weight:600}
+#root header button:hover{background:#edf1f8}
+#root header button[aria-current]{background:#e9efff;color:#2047b6}
+#root header>div>button:first-child span{color:#162338;font-size:24px;letter-spacing:-1.2px}
+#root header>div>button:last-child{border-color:#d6dae0}
+.relay-mark{color:white;background:#244fc7;border-radius:8px;padding:5px;width:34px;height:34px}
+.desk-title,.bench-link,.readouts a,.bench button{display:flex;align-items:center;gap:12px}
+.desk-title{justify-content:space-between;flex-wrap:wrap;margin-bottom:20px}
+main h1{font-size:clamp(26px,3vw,38px);font-weight:650;letter-spacing:-.045em;line-height:1.15}
+.desk-title span,.desk-title a,.bench button b{font:600 13px Consolas,monospace;color:#43536c}
+.readouts,.desk-grid,.bench-grid,.bench-steps{display:grid;gap:20px;align-items:start}
+.readouts{grid-template-columns:repeat(4,1fr);gap:0;border-block:1px solid #cdd4de;margin-bottom:22px}
+.readouts a{font-size:14px;font-weight:550;color:#526074;padding:15px 8px}
+.readouts a:hover,.bench-link:hover{color:#214ac2;background:#e9efff}
+.readouts b{font:600 27px/1.1 Consolas,monospace;color:#152538}
+.desk-grid{grid-template-columns:minmax(0,1fr) 352px}
+.desk-map{height:clamp(325px,46vh,600px)}
+.leaflet-tile-pane{filter:saturate(.55) contrast(.96)}
+.desk-grid aside>div{box-shadow:none;border-color:#d8dee6}
+.desk-grid aside>div>div:first-child{background:#182636}
+.bench-link{padding:10px;background:white;margin-top:12px;border-radius:9px;border:1px solid #d8dee6;font-weight:600;font-size:14px}
+.bench-link img{width:64px}
+.bench-link span{margin-left:auto;margin-right:10px}
+.bench-grid{grid-template-columns:minmax(0,1fr) 335px;align-items:stretch}
+.bench-grid>*{background:white;border:1px solid #d8dee6;border-radius:10px;padding:18px}
+.bench figure img{max-height:62vh;margin:auto;width:100%;object-fit:contain}
+.bench h2{font-weight:650;font-size:21px;margin-bottom:12px}
+.bench button{width:100%;padding:12px;text-align:left;cursor:pointer;border-bottom:1px solid #edf0f5;font-weight:600}
+.bench button[aria-pressed=true]{background:#eef3ff}
+.bench button i{width:13px;height:13px;border-radius:50%}
+.bench button b{margin-left:auto}
+.bench small{display:block;color:#566379;font-weight:400}
+.bench p,.bench figcaption{font-size:14px;color:#49566c;margin-top:12px}
+.bench .connect{display:block;text-align:center;background:#244fc7;color:white;padding:12px;margin-top:18px;border-radius:6px}
+.bench-steps{grid-template-columns:repeat(3,1fr);margin:24px 0}
+.bench-steps li{border-top:2px solid #203558;padding-top:12px}
+@media(max-width:1050px){
+ #root header nav{order:3;width:100%;flex-wrap:nowrap;overflow:auto}
+ #root header>div>button:last-child{order:2}
+ .readouts a{font-size:12px}
+}
+@media(max-width:800px){
+ .desk-grid,.bench-grid,.bench-steps{grid-template-columns:100%}
+ .readouts{grid-template-columns:repeat(2,1fr)}
+ .readouts a{padding:9px 2px;gap:7px}
+ .desk-map{height:300px}
+ .desk-grid aside>div{max-width:none}
+ #root header{position:static}
+ #root header nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}
+ #root header nav button{padding:8px 2px;justify-content:center;white-space:normal;font-size:12px;gap:4px}
+ #root header nav button svg{flex-shrink:0}
+ .bench-grid figure{padding:6px}
+}

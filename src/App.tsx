@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Columns2, Monitor, RotateCcw, Smartphone, Truck, X } from 'lucide-react';
+import { Cpu, Activity, ChartNoAxesColumn, Columns2, Monitor, RotateCcw, Smartphone, Truck, X } from 'lucide-react';
 import { ControlRoomView } from './components/ControlRoomView';
 import { CrewHospitalView } from './components/CrewHospitalView';
 import { DriverView } from './components/DriverView';
@@ -7,10 +7,11 @@ import { LiveWorkspaceView } from './components/LiveWorkspaceView';
 import { SimulationBanner } from './components/SimulationBanner';
 import { useRelay } from './context/RelayContext';
 
+const Hardware = React.lazy(() => import('./components/Hardware'));
 import { Results } from './components/Results';
-type TabId = 'demo' | 'driver' | 'control' | 'crew' | 'results';
+type TabId = 'demo' | 'driver' | 'control' | 'crew' | 'results' | 'hardware';
 
-const VALID_TABS: TabId[] = ['demo', 'driver', 'control', 'crew', 'results'];
+const VALID_TABS: TabId[] = ['demo', 'driver', 'control', 'crew', 'results', 'hardware'];
 
 function readHashTab(): TabId {
   if (typeof window === 'undefined') return 'demo';
@@ -41,7 +42,7 @@ export default function App() {
     state.hospitalNotices.filter((n) => n.status === 'sent').length;
 
   const navItems: { id: TabId; label: string; icon: React.ReactNode; badge?: number; badgeClass?: string }[] = [
-    { id: 'demo', label: 'Live Demo', icon: <Columns2 className="w-4 h-4" /> },
+    { id: 'demo', label: 'Desk', icon: <Columns2 className="w-4 h-4" /> },
     { id: 'driver', label: 'Driver', icon: <Smartphone className="w-4 h-4" /> },
     {
       id: 'control',
@@ -57,7 +58,8 @@ export default function App() {
       badge: crewCount,
       badgeClass: 'bg-amber-500 text-white',
     },
-    { id: 'results', label: 'Results', icon: <Monitor className="w-4 h-4" /> },
+    { id: 'results', label: 'Hardware', icon: <Cpu className="w-4 h-4" /> },
+    { id: 'results', label: 'Results', icon: <ChartNoAxesColumn className="w-4 h-4" /> },
   ];
 
   return (
@@ -70,9 +72,7 @@ export default function App() {
             onClick={() => navigate('demo')}
             className="flex items-center gap-2.5 shrink-0 cursor-pointer"
           >
-            <span className="w-7 h-7 rounded-lg bg-teal-500/20 border border-teal-400/50 flex items-center justify-center">
-              <span className="w-2.5 h-2.5 rounded-full bg-teal-400" />
-            </span>
+            <Activity className="relay-mark"/>
             <span className="text-lg font-bold tracking-tight text-white">Relay</span>
           </button>
 
@@ -81,7 +81,7 @@ export default function App() {
               const active = tab === item.id;
               return (
                 <button
-                  key={item.id}
+                  key={item.id} aria-current={active ? 'page' : undefined}
                   onClick={() => navigate(item.id)}
                   className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition whitespace-nowrap cursor-pointer ${
                     active
@@ -104,7 +104,7 @@ export default function App() {
           </nav>
 
           <button
-            onClick={() => void resetDemoData()}
+            onClick={() => { if (window.confirm('Reset demo incidents and results?')) void resetDemoData(); }}
             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-600 hover:bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 shrink-0 cursor-pointer order-2 sm:order-3"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -118,6 +118,8 @@ export default function App() {
           <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center text-sm text-slate-500">
             Loading Relay...
           </div>
+        ) : tab === 'hardware' ? (
+          <React.Suspense fallback="Loading wiring guide…"><Hardware /></React.Suspense>
         ) : tab === 'results' ? (
           <Results />
         ) : tab === 'demo' ? (

@@ -14,13 +14,17 @@ Drivers can request help manually or respond to a timed safety check. Operators 
 
 ## 3. How it works
 
-```text
-MPU-6050 + NEO-6M → ESP32 → USB serial ┐
-Saved replays ──────────────────────────┴→ Driver rules → 10 s safety check
-Manual SOS ────────────────────────────────────────────→ Case / retry queue
-                                                              ↓
-Results ← ER handoff ← Hospital reply ← Crew acceptance ← Control room
-```
+![Relay system architecture](public/architecture.svg)
+
+### Vehicle wiring
+
+![ESP32-WROOM DevKitC V4 connected to MPU-6050 and NEO-6M](public/wiring.svg)
+
+[Enlarge the board diagram](public/wiring.svg) · [Pin table and electrical checks](hardware/WIRING.md) · [Interactive hardware view](http://localhost:5173/#/hardware)
+
+The illustration shows a 38-pin DevKitC V4 with USB at the bottom. Match printed labels on your breakout. The red and charcoal junctions distribute 3.3 V and ground. The green and blue buses carry IMU data and clock. The amber wire carries GPS TX into ESP32 RX2. There is no return wire to GPS RX.
+
+### From a sensor reading to an incident
 
 - [Firmware](hardware/src/main.cpp) targets ~100 Hz IMU polling, ±16 g and ±2000 °/s. A 3 g magnitude starts a window. The first second captures peaks. GPS speed at or below 3 km/h counts toward a stop. A gap over 1.8 s resets stop evidence. The window closes after 8 s stopped or 15 s elapsed, then ignores new triggers for 5 s.
 - [Browser rules](src/lib/detection.ts) require 3 g, a speed drop of at least 25 km/h and 8 s stopped. Rotation is supporting evidence. Help or timeout submits a case. Safe cancels. SOS bypasses the check. These are illustrative thresholds.
@@ -38,7 +42,7 @@ npm run build
 npm run dev
 ```
 
-Open [Live Demo](http://localhost:5173/#/demo) or use the address Vite prints. Internet access is needed for dependency downloads and external map tiles. No .env file is needed for local mode.
+Open [Dispatch desk](http://localhost:5173/#/demo) or use the address Vite prints. Internet access is needed for dependency downloads and external map tiles. No .env file is needed for local mode.
 
 For optional multi-device testing, use a disposable Supabase project, apply [schema.sql](supabase/schema.sql), copy [.env.example](.env.example) to .env, set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY and restart Vite. Use synthetic data only. Never put service credentials in the frontend.
 
@@ -90,7 +94,48 @@ Weak impacts below 3 g do not start hardware capture. Short spikes may fall betw
 3. In [Crew & Hospital](http://localhost:5173/#/crew), accept, mark on scene, send a notice, confirm receipt and complete handoff. Review Results.
 4. Try Manual SOS separately to demonstrate immediate escalation.
 
-Hosted demo and video are pending. The pitch deck is held locally by the team. No public deck link is available.
+The demo video is pending. The pitch deck is held locally by the team. No public deck link is available.
+
+### Reviewer walkthrough
+
+| Screen | What to do | What to verify |
+| --- | --- | --- |
+| [Desk](http://localhost:5173/#/demo) | Press Manual SOS once | One new case appears in the queue. The map and counts share the same incident data. |
+| [Driver](http://localhost:5173/#/driver) | Replay Possible crash and choose Safe | The replay is recorded without opening a case. |
+| [Control room](http://localhost:5173/#/control) | Select the alert, acknowledge it and compare units | Read each exclusion reason. The nearest marker may be busy or lack required equipment. |
+| [Crew & hospital](http://localhost:5173/#/crew) | Accept, mark on scene and issue advance notice | Sending the notice and receiving a hospital response are separate events. |
+| [Results](http://localhost:5173/#/results) | Compare timings before and after handoff | A dash means there is no complete observation. Zero is a measured value. |
+| [Hardware](http://localhost:5173/#/hardware) | Select a signal in the pin reference | Match its colour to the full-size drawing before connecting USB. |
+
+### Troubleshooting
+
+| Symptom | First checks |
+| --- | --- |
+| Browser cannot select a board | Use a Web Serial capable desktop browser on localhost or HTTPS. Close PlatformIO Monitor and check the cable carries data. |
+| No heartbeat after connecting | Confirm the firmware target, serial device and 115200 baud. Reconnect after flashing. |
+| IMU missing | Check ground, AD0, 3.3 V, SDA and SCL. The firmware expects WHO_AM_I of 0x68. |
+| GPS waiting for fix | Check the antenna and TX to GPIO16. A stationary fix should report a number near zero. Never substitute zero for missing speed. |
+| No prompt after a jolt | Inspect the speed readings and stop duration. A stationary bench cannot demonstrate a 25 km/h drop. Use the saved crash replay. |
+| Another device sees no cases | Local mode only shares data between tabs on the same browser profile and origin. Configure the same Supabase project for both devices. |
+| Map tiles are blank | Check connectivity to OpenStreetMap. The incident list remains usable without street tiles. |
+
+### Repository guide
+
+| Location | Responsibility |
+| --- | --- |
+| [App](src/App.tsx) | Hash routes, navigation, queue counts and reset |
+| [Driver](src/components/DriverView.tsx) and [serial bridge](src/components/VehicleLink.tsx) | Parse newline-delimited JSON, distinguish heartbeat from event, start safety checks |
+| [Context](src/context/RelayContext.tsx) | Snapshot subscriptions, retry queue, overdue checks and selection |
+| [Repositories](src/lib/repository) | Local persistence and optional Supabase access |
+| [Map](src/components/IncidentMap.tsx) | Leaflet layers for fictional resources and selected incidents |
+| [Results](src/components/Results.tsx) | Timing pairs, replay outcomes, first-hour progress |
+| [Firmware project](hardware/platformio.ini) | ESP32 build target and pinned TinyGPSPlus dependency |
+
+### Deployment and privacy
+
+The [original GitHub repository](https://github.com/Superanuj47/RELAY) is linked to the owner's [Vercel project](https://vercel.com/superanuj47s-projects/relay). Build from the repository root with the [Vite configuration](vercel.json). The install step uses the lockfile and includes platform-specific optional binaries. The production bundle is written to dist. Vite development middleware does not run on the static site. Use hash routes on the deployed origin.
+
+Reviewers can use the local adapter without credentials. Only configure public client values for a dedicated demo database. Never commit service-role credentials. Browser storage can persist after closing a tab. Avoid identifying data, live location and medical records on shared devices. The simulator is unsuitable for real-world triage or dispatch.
 
 ## 8. Team
 

@@ -132,7 +132,7 @@ export const IncidentMap: React.FC<IncidentMapProps> = ({
             <span className="w-2.5 h-2.5 rounded-full bg-sky-700" /> Trauma Hospital
           </span>
         </div>
-        <span className="text-slate-500">Fictional locations · No personal details</span>
+        <span className="text-slate-500">Simulated responders · Vehicle GPS may be live</span>
       </div>
     </div>
   );

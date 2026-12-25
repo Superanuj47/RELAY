@@ -1,0 +1,7 @@
+node_modules
+dist
+tmp
+.relay-data
+*.tsbuildinfo
+pitch.pdf
+hardware/.pio

@@ -320,16 +320,16 @@ export const ControlRoomView: React.FC<ControlRoomViewProps> = ({ compact = fals
   if (compact) {
     return (
       <div className="space-y-5">
-        {queueCard}
-        {detailAndRecs}
         <IncidentMap
           incidents={state.incidents}
           units={state.units}
           hospitals={state.hospitals}
           selectedIncidentId={selected?.id ?? null}
           onSelectIncident={(id) => setSelectedIncidentId(id)}
-          heightClass="h-64"
+          heightClass="desk-map"
         />
+        {queueCard}
+        {selected && detailAndRecs}
       </div>
     );
   }
