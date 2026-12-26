@@ -319,7 +319,7 @@ export const DriverView: React.FC<DriverViewProps> = ({ compact = false }) => {
           <AlertOctagon className="w-6 h-6 shrink-0" />
           <div className="text-left">
             <div className="text-base font-bold leading-tight">Manual SOS</div>
-            <div className="text-xs text-red-100">This browser · simulated alert</div>
+            <div className="text-xs text-red-100">Send a simulated alert</div>
           </div>
         </button>
 
@@ -408,7 +408,7 @@ export const DriverView: React.FC<DriverViewProps> = ({ compact = false }) => {
 
   return (
     <div className="driver-page max-w-4xl mx-auto space-y-5">
-      <div className="control-head"><h1>Driver</h1><a href="#/control">Pair a phone from Control room ↗</a></div>
+      <div className="control-head"><h1>Driver</h1><a href="#/control">View dispatch queue →</a></div>
       <details className="device-tools"><summary>Vehicle sensors · USB</summary><VehicleLink enabled={tripActive && !pendingCheck} receive={sensorInput => {
         const evaluation = evaluateSensorWindow(sensorInput);
         const scenario = {id:'vehicle_device', title:'Vehicle telemetry', corridorLabel:'Vehicle GPS', directionOfTravel:sensorInput.direction_of_travel ?? 'Unknown'};

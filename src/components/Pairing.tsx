@@ -1,3 +1,4 @@
+import {QrCode, Smartphone} from 'lucide-react';
 import {useEffect, useRef, useState} from 'react';
 import {useRelay} from '../context/RelayContext';
 import {evaluateSensorWindow} from '../lib/detection';
@@ -93,6 +94,7 @@ export function Pairing(){
     void import('qrcode').then(q=>q.default.toDataURL(url,{width:320,margin:3})).then(src=>{if(active)setQr(src)});
     return ()=>{active=false;};
   },[room,url]);
+  useEffect(()=>{if(peer) setExpanded(false);},[!!peer]);
   const busy = useRef(false);
   useEffect(()=>{
     const event = peer?.event;
@@ -108,20 +110,23 @@ export function Pairing(){
     void ctx.submitIncidentOrQueue({event_id:event,source:'manual_sos',scenario_id:'manual_sos',
       alert_reason:'Phone SOS',corridor_label:'Corridor 4 · Northbound (simulated)',direction_of_travel:'Northbound',
       sensor_input:input,checks_evaluation:evaluateSensorWindow(input),replay_outcome:'manual_sos'})
-      .then(({result})=>{if(result?.ok)setLatest(event);})
+      .then(({result})=>{if(result?.ok){ setLatest(event); ctx.pushToast('Phone SOS received · '+result.incident?.id,'warning'); }})
       .finally(()=>{busy.current=false;});
   },[peer,latest]);
   function change(next:string){
     sessionStorage.setItem(storage,next);
     setLatest('');setQr('');setRoom(next);setExpanded(true);
   }
-  if(!room) return <button className="pair-start" onClick={()=>change(randomId())}>Pair phone</button>;
+  if(!room) return <div className="pair-strip">
+    <Smartphone size={18}/><strong>Phone SOS</strong><span>Scan a QR code to send a test alert from another device.</span>
+    <button className="pair-start" onClick={()=>change(randomId())}><QrCode size={16}/>Pair phone</button>
+  </div>;
   return <div className="pair-panel">
     <div><b>{failed?'Retrying connection':peer?'Phone connected':'Pair a phone'}</b>
       <button onClick={()=>setExpanded(!expanded)}>{expanded?'Hide QR':'Show QR'}</button>
       <button onClick={()=>change('')}>Disconnect</button></div>
     {expanded && <div>{qr && <img width="156" src={qr} alt="Scan to open paired driver SOS"/>}
-      <p>Scan with your phone camera. Keep this control room open. Anyone with the link can send a demo SOS.<br/>
+      <p>Scan with your phone camera. Keep this laptop tab open. Anyone with the link can send a demo SOS.<br/>
         <button onClick={()=>void navigator.clipboard.writeText(url).then(()=>relay.pushToast('Phone link copied'))}>Copy phone link</button>
       </p></div>}
   </div>;

@@ -13,7 +13,7 @@ export function LiveWorkspaceView() {
       {[
         ['Open incidents',state.incidents.filter(i=>!i.closed_at && !i.handoff_at).length,'control'],
         ['Available units',state.units.filter(u=>u.status==='available').length,'control'],
-        ['Trauma sites listed available',state.hospitals.filter(h=>h.is_trauma_facility && h.status==='available').length,'crew'],
+        ['Listed trauma sites',state.hospitals.filter(h=>h.is_trauma_facility && h.status==='available').length,'crew'],
         ['Unsent alerts',offlineQueue.length,'results']
       ].map(([label,n,route])=><a key={label} href={'#/'+route}><b>{String(n).padStart(2,'0')}</b>{label}</a>)}
     </div>

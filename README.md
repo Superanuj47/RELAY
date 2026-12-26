@@ -1,12 +1,25 @@
-# Relay | Code Titans
+# Relay · From crash signal to hospital handoff
 
-IIT Madras Road Safety Hackathon · Golden Hour emergency care
+**Code Titans** · IIT Madras Road Safety Hackathon · Golden Hour emergency care
 
-[Launch Relay](https://relay-phi-lyart.vercel.app/) · [Explore the ESP32](https://relay-phi-lyart.vercel.app/#/hardware) · [View results](https://relay-phi-lyart.vercel.app/#/results)
+A driver taps SOS. The dispatcher sees a new case. The driver sees when a person acknowledges it. Relay follows the same case through ambulance assignment, crew acceptance and hospital handoff, so a delay can be traced to a specific step.
 
-For a hardware bench test use the local server described below. Keep all demo tabs on the same origin.
+**[Launch dispatch desk](https://relay-phi-lyart.vercel.app/)** &nbsp; / &nbsp; [Pair a phone](https://relay-phi-lyart.vercel.app/#/control) &nbsp; / &nbsp; [Explore the circuit](https://relay-phi-lyart.vercel.app/#/hardware) &nbsp; / &nbsp; [Review results](https://relay-phi-lyart.vercel.app/#/results)
 
-**Simulation only.** No emergency services are contacted. The software demo works without hardware or cloud credentials. The reference firmware compiles but has not been tested on a physical board.
+> **Simulation only.** Relay does not contact emergency services. Responders, routes, travel times and hospital availability are illustrative. Never rely on this prototype in an emergency.
+
+![Relay dispatch desk with the incident map, driver simulator and response queue](output/playwright/desk.png)
+
+## Start here
+
+| What you have | First action | What to watch |
+| --- | --- | --- |
+| One browser | Press **Manual SOS** on the desk | A new case appears with an event time and a map pin. |
+| Laptop and phone | Click **Pair phone** on the live site | Scan the QR code and compare the same case number on both screens. |
+| No hardware | Open **Driver** and replay **Possible crash** | Cancel the first check, then repeat and let the timer expire. Compare the two outcomes. |
+| A development board | Follow the [bench guide](hardware/WIRING.md) | Verify the heartbeat, acceleration at rest and GPS fix before inspecting an event. |
+
+[Problem](#1-theme-and-problem) · [Architecture](#3-how-it-works) · [Installation](#4-setup-and-run) · [Parts](#5-data-and-components) · [Evidence](#6-results-and-limits) · [Troubleshooting](#troubleshooting) · [Team](#8-team)
 
 ### Phone-to-laptop SOS demo
 
@@ -24,6 +37,20 @@ A solo driver on a rural road may be unable to call for help. A bump can also lo
 ## 2. Solution overview
 
 Drivers can request help manually or respond to a timed safety check. Operators review the evidence and choose an available ambulance. Crews accept or decline, report arrival and request hospital readiness. Hospital staff respond separately before ER handoff. All responders and resource estimates are fictional.
+
+### Reading the dispatch record
+
+![Acknowledged incident with timestamps, responder eligibility and receiving hospitals](output/playwright/control.png)
+
+| Milestone | Evidence recorded | If progress stops |
+| --- | --- | --- |
+| Alert | Case ID and receipt time | Compare the phone receipt with the queue. An unsent event still needs delivery. |
+| Desk | Operator acknowledgement | Check the oldest unanswered alerts first. |
+| Assigned | Unit and assignment time | Review travel time, availability and equipment. |
+| Accepted | Crew response | A declined or overdue assignment needs operator attention. |
+| On scene | Crew arrival report | Review the receiving facility and its last status update. |
+| Hospital | Hospital reply | A sent notice alone does not establish acceptance. |
+| Handoff | Completion timestamp | Compare the elapsed time with earlier stages in Results. |
 
 ## 3. How it works
 
@@ -85,6 +112,20 @@ Illustrative allocations only. No supplier quote, purchase, shipping, enclosure 
 
 ## 6. Results and limits
 
+### What has been demonstrated
+
+| Test | Observed result | Scope |
+| --- | --- | --- |
+| Paired SOS on the deployed domain | One simulated case arrived in 953 ms. Acknowledgement survived a phone-page refresh. | One historical run in isolated Chrome sessions, including a 390 px mobile viewport. This is a single observation, not a latency guarantee. |
+| Detection rules and packet parser | 11 checks passed | Synthetic windows, numerical boundaries, missing data and malformed messages |
+| ESP32 build | Firmware compiled for esp32dev | Build evidence only. Sensor calibration, mounting and vehicle trials are outstanding. |
+
+### Interpreting the numbers
+
+The paired phone event is timestamped when the laptop processes it. Its desk delay excludes phone-to-laptop transport. A hardware window is timestamped at browser receipt, so its displayed duration excludes sensor collection. A short displayed duration alone cannot establish a real-world response improvement.
+
+### Repeatable detector checks
+
 Run [npm test](tests/replay.cjs) to reproduce 11 passing checks through the serial parser and browser evaluator. Each scenario below is one synthetic input.
 
 | Replay | Peak g | Speed km/h | Stop s | Observed outcome |
@@ -99,6 +140,13 @@ Five additional checks cover thresholds and missing speed. Two reject malformed 
 [Results](https://relay-phi-lyart.vercel.app/#/results) shows mean receipt-to-acknowledgement and assignment-to-acceptance for completed timestamp pairs, opened cases per pothole/braking replay, and completed ER handoffs per received case. Use separate tabs to observe changes.
 
 Weak impacts below 3 g do not start hardware capture. Short spikes may fall between samples. Missing GPS speed blocks automatic checks. USB disconnects, leaving Driver during a check, or losing board power can lose events before browser queuing. There is no onboard cellular uplink or persistent queue. Do not use for real emergencies or attempt collision tests.
+
+### Failure drills for reviewers
+
+- **No response:** Let the crash countdown expire. Confirm that one case opens and that receipt and acknowledgement have distinct times.
+- **Lost connection:** With a paired phone, take the phone offline before pressing SOS. Check for an unconfirmed state. Restore connectivity with both pages open and compare case IDs before retrying.
+- **Unavailable facility:** Inspect a stale or unavailable hospital. Check its exclusion reason before changing any demo availability.
+- **Weak impact:** Replay a low peak followed by a stop. The demo deliberately illustrates a missed automatic prompt. Manual SOS remains available.
 
 ## 7. Demo and pitch
 
@@ -143,6 +191,17 @@ The demo video is pending. The pitch deck is held locally by the team. No public
 | [Map](src/components/IncidentMap.tsx) | Leaflet layers for fictional resources and selected incidents |
 | [Results](src/components/Results.tsx) | Timing pairs, replay outcomes, first-hour progress |
 | [Firmware project](hardware/platformio.ini) | ESP32 build target and pinned TinyGPSPlus dependency |
+
+### Which data leaves the browser?
+
+| Mode | Transport | Boundary |
+| --- | --- | --- |
+| Local replay | Browser storage and BroadcastChannel | Tabs on the same browser profile and origin |
+| Paired SOS | [Vercel Function](api/pair.mjs) and [pairing client](src/components/Pairing.tsx) | Short-lived event and status messages. Anyone with the pairing link can participate. |
+| USB device | Web Serial to the driver browser | Event locations may be real and enter the configured incident store. |
+| Optional Supabase | Shared database and subscriptions | Depends on the configured demo project and its access controls. |
+
+The camera scans the QR locally. Pairing does not request phone GPS. The map requests tiles from OpenStreetMap, which requires network access. Keep live location and identifying records out of shared demos.
 
 ### Deployment and privacy
 

@@ -1,3 +1,4 @@
+import {CasePath} from './CasePath';
 import { useRelay } from '../context/RelayContext';
 import { REPLAY_SCENARIOS } from '../data/seed';
 
@@ -29,7 +30,7 @@ export function Results() {
     ['ER handoff completion', rate(completed, incidents.length), completed + ' of ' + incidents.length + ' received cases'],
   ];
   return <section className="space-y-5">
-    <h1 className="text-2xl font-bold">Golden Hour · Simulation results</h1>
+    <h1 className="text-2xl font-bold">Response times</h1>
     <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-3">
       {metrics.map(([label,value,note]) => <article key={label} className="rounded-xl border border-slate-200 bg-white p-5">
         <h2 className="text-sm font-semibold">{label}</h2>
@@ -38,19 +39,19 @@ export function Results() {
       </article>)}
     </div>
     <div className="grid lg:grid-cols-2 gap-4">
-      <section className="bg-white p-5 rounded-xl">
+      <section className="min-w-0 bg-white p-5 rounded-xl">
         <h2 className="font-bold mb-3">Time from event · {offlineQueue.length} unsent</h2>
         {!incidents.length && <a className="underline" href="#/driver">Run a driver replay to begin</a>}
         {incidents.map(i => {
           const elapsed = seconds(i.event_time, i.handoff_at ?? i.closed_at ?? new Date(nowMs).toISOString())[0];
           return <div key={i.id} className="py-3 border-t border-slate-200 text-sm">
             <strong>{i.id}</strong> · {i.status.replaceAll('_',' ')} · {elapsed == null ? '—' : Math.floor(elapsed/60)+'m '+Math.floor(elapsed%60)+'s'}
-            <progress aria-label="Elapsed first hour" className="block w-full accent-teal-600 mt-2 h-2" max={3600} value={elapsed}/>
+            <CasePath incident={i} compact />\n            <progress aria-label="Elapsed first hour" className="block w-full accent-teal-600 mt-2 h-2" max={3600} value={elapsed}/>
           </div>;
         })}
       </section>
       <section className="bg-white p-5 rounded-xl">
-        <h2 className="font-bold mb-3">Controlled replays</h2>
+        <h2 className="font-bold mb-3">Replay history</h2>
         {REPLAY_SCENARIOS.map(s => {
           const runs = replayLogs.filter(r => r.scenario_id === s.id);
           return <div key={s.id} className="flex justify-between py-3 border-t border-slate-200 text-sm">

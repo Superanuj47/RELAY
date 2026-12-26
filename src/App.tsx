@@ -8,7 +8,7 @@ import { SimulationBanner } from './components/SimulationBanner';
 import { useRelay } from './context/RelayContext';
 
 const Hardware = React.lazy(() => import('./components/Hardware'));
-import { Phone } from './components/Pairing';
+import { Pairing, Phone } from './components/Pairing';
 import { Results } from './components/Results';
 type TabId = 'demo' | 'driver' | 'control' | 'crew' | 'results' | 'hardware';
 
@@ -28,7 +28,7 @@ export default function App() {
   const [tab, setTab] = useState<TabId>(() => readHashTab());
 
   useEffect(() => {
-    const onHashChange = () => setTab(readHashTab());
+    const onHashChange = () => { setTab(readHashTab()); window.scrollTo(0,0); };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
@@ -62,7 +62,7 @@ export default function App() {
       badge: crewCount,
       badgeClass: 'bg-amber-500 text-white',
     },
-    { id: 'results', label: 'Hardware', icon: <Cpu className="w-4 h-4" /> },
+    { id: 'hardware', label: 'Hardware', icon: <Cpu className="w-4 h-4" /> },
     { id: 'results', label: 'Results', icon: <ChartNoAxesColumn className="w-4 h-4" /> },
   ];
 
@@ -118,6 +118,7 @@ export default function App() {
       </header>
 
       <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6">
+        {!loading && <Pairing/>}
         {loading ? (
           <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center text-sm text-slate-500">
             Loading Relay...

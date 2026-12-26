@@ -1,4 +1,4 @@
-import { Pairing } from './Pairing';
+import { CasePath } from './CasePath';
 import React, { useMemo } from 'react';
 import { CheckCircle2, Clock, Hospital as HospitalIcon, MapPin, Truck } from 'lucide-react';
 import { CLOSE_REASONS } from '../data/seed';
@@ -162,7 +162,7 @@ export const ControlRoomView: React.FC<ControlRoomViewProps> = ({ compact = fals
           </div>
         </div>
 
-        {/* Essential metadata */}
+        <CasePath incident={selected} />
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 pt-4 border-t border-slate-100 text-sm">
           <div>
             <div className="text-xs font-medium text-slate-500">Event time</div>
@@ -313,8 +313,10 @@ export const ControlRoomView: React.FC<ControlRoomViewProps> = ({ compact = fals
       </div>
     </div>
   ) : (
-    <div className="bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center text-sm text-slate-500">
-      Waiting for an alert. Pair a phone above or send a test SOS from Driver.
+    <div className="watch">
+      <h2>Ready for an incoming case</h2>
+      <p>Pair a phone above or open the driver simulator. New alerts appear in the queue on arrival.</p>
+      <a href="#/driver">Open simulator →</a>
     </div>
   );
 
@@ -337,7 +339,7 @@ export const ControlRoomView: React.FC<ControlRoomViewProps> = ({ compact = fals
 
   return (
     <div className="space-y-5">
-      <div className="control-head"><h1>Control room</h1><Pairing/></div>
+      <div className="control-head"><h1>Control room</h1></div>
 
       <div className="grid grid-cols-1 lg:grid-cols-[360px_minmax(0,1fr)] gap-6 items-start">
         <div className="space-y-5">

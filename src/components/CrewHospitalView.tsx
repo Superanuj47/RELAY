@@ -7,6 +7,7 @@ import { StatusBadge } from './StatusBadges';
 export const CrewHospitalView: React.FC = () => {
   const {
     state,
+    selectedIncidentId,
     crewRespond,
     markOnScene,
     sendHospitalNotice,
@@ -15,7 +16,7 @@ export const CrewHospitalView: React.FC = () => {
     updateHospitalStatus,
   } = useRelay();
 
-  const [selectedUnitId, setSelectedUnitId] = useState<string>('unit-b');
+  const [selectedUnitId, setSelectedUnitId] = useState<string>(() => state.incidents.find(i => i.id === selectedIncidentId)?.assigned_unit_id ?? 'unit-b');
   const activeUnit = useMemo(
     () => state.units.find((u) => u.id === selectedUnitId) ?? state.units[1] ?? state.units[0],
     [state.units, selectedUnitId]
